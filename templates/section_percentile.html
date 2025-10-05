@@ -1,0 +1,201 @@
+<!--
+Module Name: Frontend - Radar - Section - Section_percentile
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: Evolved from section_specific.
+    <=> '/section_percentile_<string:section_id>'   <=> url_for('section_percentile')
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if section_name %}
+        {{ section_name }} 详细说明 - 企业数字化转型风险评估模型
+        {% else %}
+        section_percentile_name数据导入出错！
+        {% endif %}
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 80px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+        #score_table {
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <div style="float: left;">
+                <button id="back_btn" type="button" class="button blue">
+                    返回
+                </button>
+            </div>
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <p style="font-size: 1.5rem; margin-top: 0;">
+                    {% if section_name %}
+                    {{ section_name }}
+                    {% else %}
+                    section_percentile_name数据导入出错！
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div style="text-align: center;">
+            {% if data and not score.empty %}
+            <table id="score_table" cellpadding="6px">
+                <thead>
+                    <tr>
+                        <th>评估指标</th>
+                        <th>指标解释</th>
+                        <th>得分</th>
+                        <th>同行业百分位</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, value in data.items() %}
+                    <tr>
+                        <td>{{ score.loc[score['score_id'] == key, 'score_name'].values[0] }}</td>
+                        <td>{{ score.loc[score['score_id'] == key, 'stem'].values[0] }}</td>
+                        <td>{{ value }}</td>
+                        <td>{{ percentile[key] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            "section_percentile_data数据导入出错！"
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // get section_id
+        {% if section_id %}
+        var section_id = "{{ section_id }}";
+        {% else %}
+        alert("section_specific_id数据导入出错！");
+        {% endif %}
+
+        // get color
+        {% if color %}
+        var color_origin = "{{ color[5] }}";
+        var color = ["{{ color[6] }}", "{{ color[7] }}"];
+        {% else %}
+        alert("section_specific_color数据导入出错！");
+        {% endif %}
+
+        // set button
+        let back_btn = document.getElementById("back_btn");
+        back_btn.setAttribute("onclick", 'window.location.href = ("/section_' + section_id + '")');
+        
+        // get table & tr
+        let score_table = document.getElementById("score_table");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    score_table.style['font-size'] = "0.8rem";
+                    score_table.style.margin = "0 10%";
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    score_table.style['font-size'] = "0.8rem";
+                    score_table.style.margin = "0";
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            score_table.style['font-size'] = "1rem";
+            score_table.style.margin = "0 15%";
+        }
+
+        // set color of table
+        let tr = document.querySelectorAll("tr");
+
+        tr.forEach (
+            (item, i) => {
+                var this_color = color_origin;
+                if (i > 0) {
+                    this_color = color[i % 2];
+                }
+                document.getElementsByTagName("tr")[i].style.background = this_color;
+            }
+        )
+    </script>
+</body>
+</html>

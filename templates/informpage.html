@@ -1,0 +1,737 @@
+<!--
+Module Name: Frontend - Informpage
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module is to collect the information of users.
+    <=> '/inform'   <=> url_for('inform')
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        补充信息 - 企业数字化转型风险评估模型
+    </title>
+    <!-- <link rel="stylesheet" type="text/css" href="../static/css/select2.css">
+    <script src="../static/js/jquery-3.7.1.js"></script>
+    <script src="../static/js/select2.js"></script> -->
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 120px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+        .relative {
+            position: relative;
+        }
+        .radio-group {
+            display: flex;
+            flex-direction: row;
+            padding: 5px 10px;
+        }
+        .radio-group i {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            display: block;
+            border: 1px solid #AAAAAA;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+        }
+        .radio-group i+i {
+            margin: 2px;
+            border: 0;
+            width: 18px;
+            height: 18px;
+        }
+        .radio-group input[type="radio"] {
+            opacity: 0;
+            margin-right: 10px;
+        }
+        .radio-group input[type="radio"]:checked+i {
+            border: 1px solid #2E88C0;
+        }
+        .radio-group input[type="radio"]:checked+i+i {
+            background: #42A4E0;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-direction: row;
+            padding: 5px 10px;
+        }
+        .checkbox-group i {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            display: block;
+            border: 1px solid #AAAAAA;
+            border-radius: 10%;
+            width: 20px;
+            height: 20px;
+        }
+        .checkbox-group i+i {
+            margin: 2px;
+            border: 0;
+            width: 18px;
+            height: 18px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            opacity: 0;
+            margin-right: 10px;
+        }
+        .checkbox-group input[type="checkbox"]:checked+i {
+            border: 1px solid #2E88C0;
+        }
+        .checkbox-group input[type="checkbox"]:checked+i+i {
+            background: #42A4E0;
+        }
+        input[type="text"] {
+            width: auto;
+            padding: 3px;
+            margin: 0;
+            box-sizing: border-box;
+            border: 1px solid #42A4E0;
+            border-radius: 2px;
+            background-color: #DDDDDD;
+            color: #000000;
+        }
+        input[type="text"]:focus {
+            outline: 2px solid #2E88C0;
+            background-color: #DDDDDD;
+        }
+        input[type=range] {
+            width: 100%;
+        }
+        .red-star {
+            color: #FF0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div>
+            <div style="height: 50px;">
+        </div>
+        <div>
+            <div id="p">
+                为确保评估结果的准确性，请您填写以下补充信息。
+            </div>
+            <div style="font-size: 0.8rem; color: #FF0000; margin: 0 10%;">
+                带*的问题为必填项。
+            </div>
+        </div>
+        <div>
+            <form id="form" action="/inform" method="post">
+                <p id="p1" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    1.<span class="red-star">*</span>我所在企业的营收规模
+                </p>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_capital" value="A">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        A. 20亿元以上
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_capital" value="B">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        B. 5-20亿元
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_capital" value="C">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        C. 1-5亿元
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_capital" value="D">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        D. 5000万-1亿元
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_capital" value="E">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        E. 5000万元以下
+                    </div>
+                </label>
+
+                
+                <p id="p2" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    2.<span class="red-star">*</span>我所在企业的人员规模
+                </p>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_staff" value="A">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        A. 5000人以上（特大型）
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_staff" value="B">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        B. 301-5000人（大型）
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_staff" value="C">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        C. 101-300人（中型）
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_staff" value="D">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        D. 11-100人（小型）
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_staff" value="E">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        E. 1-10人（微型）
+                    </div>
+                </label>
+
+                
+                <p id="p3" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    3.<span class="red-star">*</span>我的企业或机构是什么体制
+                </p>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_system" value="A">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        A. 国有企事业单位
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_system" value="B">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        B. 国有混改企业（含民营参控股）
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_system" value="C">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        C. 民营企业
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_system" value="D">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        D. 外资企业
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_system" value="E">
+                    <i></i>
+                    <i></i>
+                    <div id="div_system_other" style="margin: 0 0 5px 0;">
+                        E. 其他，请补充：
+                        <input type="text" name="q_system_other"/>
+                    </div>
+                </label>
+
+                <p style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    4.<span class="red-star">*</span>我的公司主要业务偏向于
+                </p>
+                <div style="float: left; margin-top: 2%;">
+                    传统行业
+                </div>
+                <div style="float: right; margin-top: 2%;">
+                    科技行业
+                </div>
+                <input type="range" name="q_business" value="1" min="1" max="5">
+
+                <p id="p5" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    5.<span class="red-star">*</span>我的企业或机构属于
+                </p>
+                <select id="select_5" name="q_business_specific">
+                    <option selected="selected" disabled="disabled">
+                        ——请选择——
+                    </option>
+                    <option value="A">
+                        农、林、牧、渔业
+                    </option>
+                    <option value="B">
+                        采矿业
+                    </option>
+                    <option value="C">
+                        制造业
+                    </option>
+                    <option value="D">
+                        电力、热力、燃气及水生产和供应业
+                    </option>
+                    <option value="E">
+                        建筑业
+                    </option>
+                    <option value="F">
+                        交通运输、仓储和邮政业
+                    </option>
+                    <option value="G">
+                        信息传输、软件和信息技术服务业
+                    </option>
+                    <option value="H">
+                        批发和零售业
+                    </option>
+                    <option value="I">
+                        住宿和餐饮业
+                    </option>
+                    <option value="J">
+                        金融业
+                    </option>
+                    <option value="K">
+                        房地产业
+                    </option>
+                    <option value="L">
+                        租赁和商务服务业
+                    </option>
+                    <option value="M">
+                        科学研究和技术服务业
+                    </option>
+                    <option value="N">
+                        水利、环境和公共设施管理业
+                    </option>
+                    <option value="O">
+                        居民服务、修理和其他服务业
+                    </option>
+                    <option value="P">
+                        教育
+                    </option>
+                    <option value="Q">
+                        卫生和社会工作
+                    </option>
+                    <option value="R">
+                        文化、体育和娱乐业
+                    </option>
+                    <option value="S">
+                        公共管理、社会保障和社会组织
+                    </option>
+                    <option value="T">
+                        国际组织
+                    </option>
+                    <option value="U">
+                        其他
+                    </option>
+                </select>
+
+                <p id="p6" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    6.<span class="red-star">*</span>我是公司的
+                </p>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_position" value="A">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        A. 老板、董事长或主要股东
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_position" value="B">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        B. 总经理
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_position" value="C">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        C. 其他管理高层
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_position" value="D">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        D. 管理中层
+                    </div>
+                </label>
+                <label class="radio-group relative">
+                    <input type="radio" name="q_position" value="E">
+                    <i></i>
+                    <i></i>
+                    <div style="margin: 0 0 5px 0;">
+                        E. 基层员工
+                    </div>
+                </label>
+                
+                <p id="p7" style="font-size: 1.2rem; margin: 10px 0 10px 0;">
+                    7. 发送详细评估报告时，可以这样联系我
+                </p>
+                <!-- <label class="checkbox-group relative">
+                    <input type="checkbox" name="q_contact" value="q_phone">
+                    <i></i>
+                    <i></i>
+                    <div id="div_phone" style="margin: 0 0 5px 0;">
+                        电话：
+                        <input type="text" name="q_phone"/>
+                    </div>
+                </label>
+                <label class="checkbox-group relative">
+                    <input type="checkbox" name="q_contact" value="q_email">
+                    <i></i>
+                    <i></i>
+                    <div id="div_email" style="margin: 0 0 5px 0;">
+                        邮箱：
+                        <input type="text" name="q_email"/>
+                    </div>
+                </label> -->
+                <div id="div_company" style="margin: 0 0 5px 0;">
+                    &nbsp;
+                    <span class="red-star">*</span>公司名称：
+                    <input type="text" name="q_company"/>
+                </div>
+                <div id="div_email" style="margin: 0 0 5px 0;">
+                    &nbsp;
+                    <span class="red-star">*</span>电子邮箱：
+                    <input type="text" name="q_email"/>
+                </div>
+                <div id="div_phone" style="margin: 0 0 5px 0;">
+                    &nbsp;
+                    <span style="color: rgb(255, 255, 255, 0);">*</span>联系电话：
+                    <input type="text" name="q_phone"/>
+                </div>
+
+
+                <div id="warning" style="text-align: center; color: #FF0000; margin-top: 2%;">
+                    &nbsp;
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="button blue" name="finish" value="finish">
+                        查看结果
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // get p & form
+        let p = document.getElementById("p");
+        let form = document.getElementById("form");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                case -90:
+                case 90:
+                case 0:
+                case 180:
+                    p.setAttribute("style", "font-size: 1.2rem; margin: 0 10% 2% 10%;");
+                    form.setAttribute("style", "margin: 0 10%;");
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            p.setAttribute("style", "font-size: 1.2rem; margin: 0 10%;");
+            form.setAttribute("style", "margin: 2% 15% 0 15%;");
+        }
+
+        // //init select2
+        // $(document).ready(function() {
+        //     $('#select_5').select2({
+        //         placeholder: "——请选择——",
+        //         allowClear: true,
+        //         tags: true
+        //     });
+        //     var select2Input = $('#select_5').data('select2').dropdown.$search || $('#mySelect').data('select2').selection.$search;
+        //     select2Input.attr('placeholder', '在这里搜索或补充');
+        // });
+
+        // check if form is finished
+        let warning = document.getElementById("warning");
+
+        document.getElementById("form").addEventListener("submit", function(event) {
+            // prevent form from submitted
+            event.preventDefault();
+
+            // 1. check q_capital
+            let q_capital = document.getElementsByName("q_capital");
+            let p1 = document.getElementById("p1");
+            if (!isChecked(q_capital)) {
+                warning.innerText = "请先完成第1题！";
+                p1.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+                return;
+            }
+            else {
+                p1.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+            }
+
+            // 2. check q_staff
+            let q_staff = document.getElementsByName("q_staff");
+            let p2 = document.getElementById("p2");
+            if (!isChecked(q_staff)) {
+                warning.innerText = "请先完成第2题！";
+                p2.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+                return;
+            }
+            else {
+                p2.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+            }
+
+            // 3. check q_system
+            let q_system = document.getElementsByName("q_system");
+            let p3 = document.getElementById("p3");
+
+            // get background style of q_.. in advance, including
+            // p5 & q_business_specific_other
+            // p6
+            // div_company, div_email, div_phone
+            let p5 = document.getElementById("p5");
+            // let div_business_specific_other = document.getElementById("div_business_specific_other");
+            let p6 = document.getElementById("p6");
+            let div_company = document.getElementById("div_company");
+            // let div_phone = document.getElementById("div_phone");
+            let div_email = document.getElementById("div_email");
+
+            if (!isChecked(q_system)) {
+                warning.innerText = "请先完成第3题！";
+                p3.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+                return;
+            }
+            else {
+                p3.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+                // check q_system_other
+                if (q_system[4].checked) {
+                    let q_system_other = document.getElementsByName("q_system_other")[0];
+                    let div_system_other = document.getElementById("div_system_other");
+                    if (q_system_other.value == "请补充") {
+                        warning.innerText = "请填写第3题的E选项！";
+                        div_system_other.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+                        
+                        // erase probable warning of q_..
+                        p5.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+                        // div_business_specific_other.setAttribute("style", "margin: 0 0 5px 0;");
+                        p6.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+                        div_company.setAttribute("style", "margin: 0 0 5px 0;");
+                        // div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+                        div_email.setAttribute("style", "margin: 0 0 5px 0;");
+                        return;
+                    }
+                    else {
+                        div_system_other.setAttribute("style", "margin: 0 0 5px 0;");
+                    }
+                }
+                else {
+                    div_system_other.setAttribute("style", "margin: 0 0 5px 0;");
+                }
+            }
+
+            // 5. check q_business_specific
+            let select_5 = document.getElementById("select_5");
+            if (!select_5.selectedIndex) {
+                warning.innerText = "请先完成第5题！";
+                p5.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+
+                // erase probable warning of q_..
+                p6.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+                div_company.setAttribute("style", "margin: 0 0 5px 0;");
+                // div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+                div_email.setAttribute("style", "margin: 0 0 5px 0;");
+                return;
+            }
+            else {
+                p5.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+            }
+
+            // 6. check q_position
+            let q_position = document.getElementsByName("q_position");
+            if (!isChecked(q_position)) {
+                warning.innerText = "请先完成第6题！";
+                p6.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+                return;
+            }
+            else {
+                p6.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+            }
+
+            // 7.1. check q_company
+            let q_company = document.getElementsByName("q_company")[0];
+            if (!q_company.value) {
+                warning.innerText = "请填写您的公司名称！";
+                div_company.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+                
+                // erase probable warning of q_..
+                div_email.setAttribute("style", "margin: 0 0 5px 0;");
+                // div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+                return;
+            }
+            else {
+                div_company.setAttribute("style", "margin: 0 0 5px 0;");
+            }
+
+            // 7.2. check q_email
+            let q_email = document.getElementsByName("q_email")[0];
+            if (!q_email.value) {
+                warning.innerText = "请填写您的电子邮箱！";
+                div_email.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+                
+                // erase probable warning of q_..
+                // div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+                return;
+            }
+            else {
+                div_email.setAttribute("style", "margin: 0 0 5px 0;");
+            }
+
+            // // 7.3. check q_phone (if q_phone is required)
+            // let q_phone = document.getElementsByName("q_phone")[0];
+            // if (!q_phone.value) {
+            //     warning.innerText = "请填写您的联系电话！";
+            //     div_phone.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+            // }
+            // else {
+            //     div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+            // }
+
+            // // 7. check q_contact (previous version: q_contact is a checkbox)
+            // let q_contact = document.getElementsByName("q_contact");
+            // if (!isChecked(q_contact)) {
+            //     warning.innerText = "请您至少选择一种联系方式！";
+            //     p7.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0; background-color: #FF5555");
+            //     // erase probable warning of q_phone or q_email
+            //     div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+            //     div_email.setAttribute("style", "margin: 0 0 5px 0;");
+            //     return;
+            // }
+            // else {
+            //     p7.setAttribute("style", "font-size: 1.2rem; margin: 10px 0 10px 0;");
+            //     // check q_phone
+            //     if (q_contact[0].checked) {
+            //         let q_phone = document.getElementsByName("q_phone")[0];
+            //         if (!q_phone.value) {
+            //             warning.innerText = "请填写您的电话！";
+            //             div_phone.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+            //             // erase probable warning of q_phone or q_email
+            //             div_email.setAttribute("style", "margin: 0 0 5px 0;");
+            //             return;
+            //         }
+            //         else {
+            //             div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+            //         }
+            //     }
+            //     else {
+            //         div_phone.setAttribute("style", "margin: 0 0 5px 0;");
+            //     }
+            //     // check q_email
+            //     if (q_contact[1].checked) {
+            //         let q_email = document.getElementsByName("q_email")[0];
+            //         if (!q_email.value) {
+            //             warning.innerText = "请填写您的邮箱！";
+            //             div_email.setAttribute("style", "margin: 0 0 5px 0; background-color: #FF5555");
+            //             return;
+            //         }
+            //         else {
+            //             div_email.setAttribute("style", "margin: 0 0 5px 0;");
+            //         }
+            //     }
+            //     else {
+            //         div_email.setAttribute("style", "margin: 0 0 5px 0;");
+            //     }
+            // }
+
+            this.submit();
+        });
+        
+        // whether any element is checked
+        function isChecked(elements) {
+            for (let i = 0; i < elements.length; i++) {
+                if (elements[i].checked) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

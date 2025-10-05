@@ -1,0 +1,551 @@
+<!--
+Module Name: Frontend - Admin
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module will be accessed by administrator.
+    <=> '/admin'    <=> url_for('admin')
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        管理员 - 企业数字化转型风险评估模型
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 80px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .tags {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            padding: 0 auto;
+        }
+        .tags:after {
+            font-weight: normal;
+            font-size: 0.8rem;
+            position: absolute;
+            display: inline-block;
+            top: -3px;
+            right: -33px;
+            color: #FFFFFF;
+            text-shadow: none;
+            width: 85px;
+            height: 25px;
+            line-height: 28px;
+            -webkit-transform: rotate(45deg) scale(.7, .7);
+            -moz-transform: rotate(45deg) scale(.7, .7);
+            transform: rotate(45deg) scale(.7, .7);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+        .table_btn {
+            height: 25px;
+            width: 70px;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        table td, table th {
+            border: 1px solid #88BFFF;
+            color: #666666;
+            height: 30px;
+        }
+        table thead th {
+            background-color: #D0ECff;
+            width: 100px;
+        }
+        table tr:nth-child(odd) {
+            background: #FFFFFF;
+        }
+        table tr:nth-child(even) {
+            background: #E0F4FF;
+        }
+        #overlay {
+            position: fixed;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            font-size: 16px;
+            background-color: rgba(0, 0, 0, 0.5);
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=#7F000000, endColorstr=#7F000000);
+            display: block;
+        }
+        #popup {
+            background-color: #FFFFFF;
+            max-width: 350px;
+            min-width: 300px;
+            height: 220px;
+            border-radius: 5px;
+            margin: 50% auto;
+            text-align: center;
+        }
+        .popup_title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 50px;
+            height: 50px;
+            border-bottom: solid 1px #CCCCCC;
+        }
+        .popup_content {
+            height: 40px;
+            line-height: 30px;
+            padding: 5px 15px 25px 15px;
+        }
+        .popup_btn {
+            padding-bottom: 5px;
+        }
+        .popup_btn button {
+            font-size: 1rem;
+            line-height: 30px;
+            width: 140px;
+            height: 40px;
+            margin: 5px 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; width: 100%; flex-direction: row;">
+            <div>
+                <button type="button" class="button blue" onclick='window.location.href = ("/exit")'>
+                    退出
+                </button>
+            </div>
+
+            
+            <div style="width: 100%; text-align: center;">
+                <p style="font-size: 1.5rem; margin: 20 0;">
+                    企业数字化转型风险评估模型
+                    <br>
+                    管理员
+                </p>
+            </div>
+
+            <div style="display: flex; flex-direction: column;">
+                <div style="display: flex; flex-direction: row;">
+                    <div style="width: 100%; text-align: right;">
+                        <select id="select_download" name="select_download" style="height: 30px; margin: 15px 5px">
+                            <option value="db_answer">
+                                answer database
+                            </option>
+                            <option value="db_inform">
+                                information database
+                            </option>
+                            <option value="db_score">
+                                score database
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button type="button" class="button blue" onclick="download()">
+                            下载
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: row;">
+                    <div style="width: 100%; text-align: right;">
+                        <select id="select_execute" name="select_execute" style="height: 30px; margin: 15px 5px">
+                            <option value="exe_1">
+                                备份所有数据库
+                            </option>
+                            <option value="exe_2">
+                                删除未完成记录
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button type="button" class="button blue" onclick="execute()">
+                            执行
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <table id="score_table">
+                <thead>
+                    <tr>
+                        <th>编号</th>
+                        <th>状态</th>
+                        <th>时间</th>
+                        <th>公司名称</th>
+                        <th>电子邮箱</th>
+                        <th>联系电话</th>
+                        <th>管理员操作1</th>
+                        <th>管理员操作2</th>
+                        <th>管理员操作3</th>
+                    </tr>
+                    <tr>
+                        <form id="form_search" name="sign_in_form" action="/admin" method="post">
+                            <input type="text" style="display: none;" name="form_flag" value="search" />
+                            
+                            <th>
+                                <input id="form_id" type="text" name="form_id" value="" style="height: 20px; width: 50px;"/>
+                            </th>
+                            <th>
+                                <select id="form_status" name="form_status" style="height: 25px; width: 70px;">
+                                    <option value="finish" selected="selected">
+                                        已完成
+                                    </option>
+                                    <option value="inform">
+                                        未填写信息
+                                    </option>
+                                    <option value="q">
+                                        答题中
+                                    </option>
+                                </select>
+                            </th>
+                            <th>
+                                <select id="form_time" name="form_time" style="height: 25px; width: 70px;">
+                                    <option value="2h" selected="selected">
+                                        2小时内
+                                    </option>
+                                    <option value="d">
+                                        今日内
+                                    </option>
+                                    <option value="m">
+                                        本月内
+                                    </option>
+                                    <option value="all">
+                                        全部
+                                    </option>
+                                </select>
+                            </th>
+                            <th>
+                                <input id="form_company" type="text" name="form_company" value="" style="height: 20px; width: 100px;"/>
+                            </th>
+                            <th>
+                                <input id="form_email" type="text" name="form_email" value="" style="height: 20px; width: 100px;"/>
+                            </th>
+                            <th>
+                                <input id="form_phone" type="text" name="form_phone" value="" style="height: 20px; width: 90px;"/>
+                            </th>
+                            <th colspan="3">
+                                <button type="submit" style="height: 25px; width: 60px;">
+                                    筛选
+                                </button>
+                            </th>
+                        </form>
+                    </tr>
+                </thead>
+                <tbody id="my_tbody">
+                </tbody>
+            </table>
+            <div id="table_bottom" style="margin-top: 20px; color: #FF0000;">
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div id="popup">
+            <p class="popup_title">
+                管理员登录
+            </p>
+
+            <form name="sign_in_form" action="/admin" method="post">
+
+                <input type="text" style="display: none;" name="form_flag" value="sign_in" />
+                
+                <div class="popup_content">
+                    账号：
+                    <input type="text" name="admin_id" value="admin"/>
+                    <br>
+                    口令：
+                    <input type="password" name="admin_pwd"/>
+                </div>
+                
+                <div id="warning" style="text-align: center; color: #FF0000; font-size: 0.8rem;">
+                    &nbsp;
+                </div>
+
+                <div class="popup_btn">
+                    <button type="button" class="button blue" onclick='window.location.href = ("/")'>
+                        取消
+                    </button>
+                    <button type="submit" class="button blue" name="finish" value="finish">
+                        登录
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // set popup
+        var sign_in_flag = {{ sign_in_flag }};
+
+        switch (sign_in_flag) {
+            case -1:
+                let warning = document.getElementById("warning");
+                warning.innerHTML = "账号和口令不匹配！";
+                break;
+
+            case 1:
+                hide_popup();
+                break;
+
+            default:
+        }
+
+        //set thead of table
+        let form_id = document.getElementById("form_id");
+        let form_status = document.getElementById("form_status");
+        let form_time = document.getElementById("form_time");
+        let form_company = document.getElementById("form_company");
+        let form_email = document.getElementById("form_email");
+        let form_phone = document.getElementById("form_phone");
+
+        {% if form_status %}
+
+        form_id.value = "{{ form_id }}";
+
+        switch ("{{ form_status }}") {
+            case "finish":
+                form_status.selectedIndex = 0;
+                break;
+
+            case "inform":
+                form_status.selectedIndex = 1;
+                break;
+
+            default:
+                form_status.selectedIndex = 2;
+        }
+
+        switch ("{{ form_time }}") {
+            case "2h":
+                form_time.selectedIndex = 0;
+                break;
+
+            case "d":
+                form_time.selectedIndex = 1;
+                break;
+
+            case "m":
+                form_time.selectedIndex = 2;
+                break;
+
+            default:
+                form_time.selectedIndex = 3;
+        }
+
+        form_company.value = "{{ form_company }}";
+
+        form_email.value = "{{ form_email }}";
+
+        form_phone.value = "{{ form_phone }}";
+
+        {% endif %}
+
+        // set table
+        let my_tbody = document.getElementById("my_tbody");
+        let my_tr;
+        let my_td;
+        let my_btn;
+        let form_search = document.getElementById("form_search");
+
+        {% if admin_data.empty %}
+
+        let table_bottom = document.getElementById("table_bottom");
+        table_bottom.innerText = "没有找到符合条件的数据！";
+
+        {% else %}
+
+        {% for index, row in admin_data.iterrows() %}
+
+        my_tr = document.createElement("tr");
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['id'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['status'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['time'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['company'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['email'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_td.innerText = "{{ row['phone'] }}";
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_btn = document.createElement("button");
+        my_btn.classList.add("table_btn");
+        my_btn.onclick = function() {
+            window.open("/mimic_" + "{{ row['id'] }}");
+        }
+        my_btn.innerText = "查看结果";
+        my_td.appendChild(my_btn);
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_btn = document.createElement("button");
+        my_btn.innerText = "生成报告";
+        my_btn.classList.add("table_btn");
+        my_btn.onclick = function() {
+            ;
+        }
+        my_td.appendChild(my_btn);
+        my_tr.appendChild(my_td);
+
+        my_td = document.createElement("td");
+        my_btn = document.createElement("button");
+        my_btn.classList.add("table_btn");
+        my_btn.onclick = function() {
+            let xhr = new XMLHttpRequest();
+            xhr.open('GET', "/delete_" + "{{ row['id'] }}", false);
+            xhr.onerror = function() {
+                alert("{{ row['id'] }}" + "号记录删除失败！");
+            };
+            xhr.send();
+
+            form_search.submit();
+        }
+        my_btn.innerText = "删除记录";
+        my_td.appendChild(my_btn);
+        my_tr.appendChild(my_td);
+
+        my_tbody.appendChild(my_tr);
+
+        {% endfor %}
+
+        {% endif %}
+
+        // get label to be initiated
+        let popup = document.getElementById("popup");
+        let score_table = document.getElementById("score_table");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                case -90:
+                case 90:
+                case 0:
+                case 180:
+                    popup.style.margin = (0.35 * window.innerHeight).toString() + "px auto";
+                    popup.style["max-width"] = "350px";
+                    score_table.setAttribute("cellpadding", "2px");
+                    form_id.style.width = "60px";
+                    form_status.style.width = "70px";
+                    form_time.style.width = "70px";
+                    form_company.style.width = "90px";
+                    form_email.style.width = "90px";
+                    form_phone.style.width = "90px";
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            popup.style.margin = (0.3 * window.innerHeight).toString() + "px auto";
+            popup.style["max-width"] = "400px";
+            score_table.setAttribute("cellpadding", "6px");
+            form_id.style.width = "80px";
+            form_status.style.width = "90px";
+            form_time.style.width = "90px";
+            form_company.style.width = "110px";
+            form_email.style.width = "110px";
+            form_phone.style.width = "110px";
+        }
+
+        // define functions
+        function show_popup() {
+            let overlay = document.getElementById("overlay");
+            overlay.style.display = "block";
+        }
+
+        function hide_popup() {
+            let overlay = document.getElementById("overlay");
+            overlay.style.display = "none";
+        }
+
+        function download() {
+            let select_download = document.getElementById("select_download");
+            window.location.assign("/download_" + select_download.value);
+        }
+
+        function execute() {
+            let select_execute = document.getElementById("select_execute");
+            if (select_execute.value == "exe_1") {
+                let xhr = new XMLHttpRequest();
+                xhr.open('GET', "/backup", true);
+                xhr.onerror = function() {
+                    alert("数据库备份失败！");
+                };
+                xhr.send();
+                alert("所有数据库已备份！");
+            }
+            else {
+                let xhr = new XMLHttpRequest();
+                xhr.open('GET', "/delete_unfinished", true);
+                xhr.onerror = function() {
+                    alert("未完成记录删除失败！");
+                };
+                xhr.send();
+                alert("未完成记录已删除！");
+            }
+        }
+    </script>
+</body>
+</html>

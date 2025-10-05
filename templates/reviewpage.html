@@ -1,0 +1,333 @@
+<!--
+Module Name: Frontend - Reviewpage
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module can provide a review of all questions.
+    <=> '/review'   <=> url_for('review')
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        问题导览 - 企业数字化转型风险评估模型
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 120px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .button.gray {
+            color: #8C96A0;
+            text-shadow: 1px 1px 1px #FFFFFF;
+            border: 1px solid #DCE1E6;
+            box-shadow: 0 1px 2px #FFFFFF inset, 0 -1px 0 #A8ABAE inset;
+            background: -webkit-linear-gradient(top,#F2F3F7,#E4E8EC);
+            background: -moz-linear-gradient(top,#F2F3F7,#E4E8EC);
+            background: linear-gradient(top,#F2F3F7,#E4E8EC);
+        }
+        .button.red {
+            border: 1px solid #B42323;
+            box-shadow: 0 1px 2px #E99494 inset, 0 -1px 0 #954B4B inset, 0 -2px 3px #E99494 inset;
+            background: -webkit-linear-gradient(top,#D53939,#B92929);
+            background: -moz-linear-gradient(top,#D53939,#B92929);
+            background: linear-gradient(top,#D53939,#B92929);
+        }
+        .button.green {
+            border: 1px solid #64C878;
+            box-shadow: 0 1px 2px #B9ECC4 inset, 0 -1px 0 #6C9F76 inset, 0 -2px 3px #B9ECC4 inset;
+            background: -webkit-linear-gradient(top,#90dFA2,#84D494);
+            background: -moz-linear-gradient(top,#90dFA2,#84D494);
+            background: linear-gradient(top,#90dFA2,#84D494);
+        }
+        .tags {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            padding: 0 auto;
+        }
+        .tags:after {
+            font-weight: normal;
+            font-size: 0.8rem;
+            position: absolute;
+            display: inline-block;
+            top: -3px;
+            right: -33px;
+            color: #FFFFFF;
+            text-shadow: none;
+            width: 85px;
+            height: 25px;
+            line-height: 28px;
+            -webkit-transform: rotate(45deg) scale(.7, .7);
+            -moz-transform: rotate(45deg) scale(.7, .7);
+            transform: rotate(45deg) scale(.7, .7);
+        }
+        .gray.tags:after {
+            content: "待完成";
+            background: #8C96A0;
+            border: 2px solid #FFFFFF;
+        }
+        .red.tags:after {
+            content: "未完成";
+            background: #B42323;
+            border: 2px solid #DF4141;
+        }
+        .green.tags:after {
+            content: "已完成";
+            background: #64C878;
+            border: 2px solid #9BEbAC;
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .gray:hover {
+            background: -webkit-linear-gradient(top,#FEFEFE,#EBECED);
+            background: -moz-linear-gradient(top,#F2F3F7,#EBECED);
+            background: linear-gradient(top,#F2F3F7,#EBECED);
+        }
+        .red:hover {
+            background: -webkit-linear-gradient(top,#EB6F6F,#C83C3C);
+            background: -moz-linear-gradient(top,#EB6F6F,#C83C3C);
+            background: linear-gradient(top,#EB6F6F,#C83C3C);
+        }
+        .green:hover {
+            background: -webkit-linear-gradient(top,#AAEBB9,#82D392);
+            background: -moz-linear-gradient(top,#AAEBB9,#82D392);
+            background: linear-gradient(top,#AAEBB9,#82D392);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+        .gray:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #A8ABAE inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#E4E8EC,#E4E8EC);
+            background: -moz-linear-gradient(top,#E4E8EC,#E4E8EC);
+            background: linear-gradient(top,#E4E8EC,#E4E8EC);
+        }
+        .red:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #5B0505 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#B11A1A,#BF2626);
+            background: -moz-linear-gradient(top,#B11A1A,#BF2626);
+            background: linear-gradient(top,#B11A1A,#BF2626);
+        }
+        .green:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #4D7254 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#5EAC6E,#72B37E);
+            background: -moz-linear-gradient(top,#5EAC6E,#72B37E);
+            background: linear-gradient(top,#5EAC6E,#72B37E);
+        }
+        #overlay {
+            position: fixed;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            font-size: 16px;
+            background-color: rgba(0, 0, 0, 0.5);
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=#7F000000, endColorstr=#7F000000);
+            display: none;
+        }
+        #popup {
+            background-color: #FFFFFF;
+            max-width: 350px;
+            min-width: 300px;
+            height: 220px;
+            border-radius: 5px;
+            margin: 50% auto;
+            text-align: center;
+        }
+        .popup_title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 50px;
+            height: 50px;
+            border-bottom: solid 1px #CCCCCC;
+        }
+        .popup_content {
+            height: 40px;
+            line-height: 30px;
+            padding: 5px 15px 25px 15px;
+        }
+        .popup_btn {
+            padding-bottom: 5px;
+        }
+        .popup_btn button {
+            font-size: 1rem;
+            line-height: 30px;
+            width: 140px;
+            height: 40px;
+            margin: 5px 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div>
+            <div style="float: left;">
+                <button type="button" class="button blue" onclick='window.location.href = ("/question")'>
+                    返回
+                </button>
+            </div>
+            <div style="float: right;">
+                <button type="button" class="button blue" onclick='window.location.href = ("/go_to_inform")'>
+                    完成评估
+                </button>
+            </div>
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <p style="font-size: 1.5rem; margin-top: 0%;">
+                    企业数字化转型风险评估模型
+                    <br>
+                    问题导览
+                </p>
+            </div>
+        </div>
+        <div id="div_btn">
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div id="popup">
+            <p class="popup_title">
+                提示
+            </p>
+            <p class="popup_content">
+                您还有问题没有回答，现在提交答案将会影响评估结果的准确性。您确定要提交答案吗？
+            </p>
+            <div class="popup_btn">
+                <button type="button" class="button blue" onclick="hide_popup()">
+                    继续回答
+                </button>
+                <!-- <button type="button" class="button blue" onclick='window.location.href = ("/go_to_stick_to_inform")'>
+                    坚持提交
+                </button> -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // get div
+        let div_btn = document.getElementById("div_btn");
+        let popup = document.getElementById("popup");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                case -90:
+                case 90:
+                case 0:
+                case 180:
+                    div_btn.setAttribute("style", "text-align: center; margin: 0;");
+                    popup.style.margin = (0.35 * window.innerHeight).toString() + "px auto";
+                    popup.style["max-width"] = "350px";
+                    
+                    // // if IOS
+                    // if (/iPhone|iPod|ios|iPad|Macintosh/i.test(navigator.userAgent)) {
+                    //     const css = '.tags { padding: 0 auto; }';
+                    //     const $style = document.createElement('style');
+                    //     $style.type = 'text/css';
+                    //     $style.textContent = css;
+                    //     document.head.appendChild($style);
+                    // }
+
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            div_btn.setAttribute("style", "text-align: center; margin: 0 15%;");
+            popup.style.margin = (0.3 * window.innerHeight).toString() + "px auto";
+            popup.style["max-width"] = "400px";
+        }
+
+        // set buttons
+        var list = new Array();
+
+        {% if not answer.empty %}
+
+        {% for i in answer %}
+        list.push("{{ i }}");
+        {% endfor %}
+
+        {% else %}
+        alert("答案数据导入出错！");
+        {% endif %}
+
+        for (let i = 0; i < list.length; i++) {
+            let new_btn = document.createElement("button");
+            new_btn.setAttribute("type", "button");
+            new_btn.setAttribute("onclick", "btn_clicked(" + (i + 1).toString() + ")");
+            new_btn.innerText = (i + 1).toString();
+            switch (list[i]) {
+                case "seen":
+                    new_btn.setAttribute("class", "button red tags");
+                    break;
+                case "none":
+                    new_btn.setAttribute("class", "button gray tags");
+                    break;
+                default:
+                    new_btn.setAttribute("class", "button green tags");
+            }
+            div_btn.appendChild(new_btn);
+        }
+
+        function btn_clicked(btn_id) {
+            window.location.href = ("/go_to_q" + btn_id);
+        }
+
+        // set popup
+        {% if complete_flag %}
+        show_popup();
+        {% endif %}
+
+        function show_popup() {
+            let overlay = document.getElementById("overlay");
+            overlay.style.display = "block";
+        }
+
+        function hide_popup() {
+            let overlay = document.getElementById("overlay");
+            overlay.style.display = "none";
+        }
+    </script>
+</body>
+</html>

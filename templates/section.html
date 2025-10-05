@@ -1,0 +1,441 @@
+<!--
+Module Name: Frontend - Radar - Section
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module is to demonstrate the result of a section by radar chart.
+    <=> '/section_<string:question_id>' <=> url_for('section')
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if section_name %}
+        {{ section_name }} - 企业数字化转型风险评估模型
+        {% else %}
+        section_name数据导入出错！
+        {% endif %}
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        svg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .button {
+            width: 80px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <div style="float: left;">
+                <button type="button" class="button blue" onclick='window.location.href = ("/radar")'>
+                    返回
+                </button>
+            </div>
+            <div style="float: right;">
+                <button id="specific_btn" type="button" class="button blue" style="width: 160px">
+                    查看详细得分
+                </button>
+            </div>
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <p id="p_title" style="font-size: 1.5rem; margin-top: 0;">
+                    {% if section_name %}
+                    {{ section_name }}
+                    {% else %}
+                    section_name数据导入出错！
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="div_remark" style="position: fixed">
+        {% if remark %}
+
+        {% for i in remark %}
+        <div>
+            {{ i }}
+        </div>
+        {% endfor %}
+
+        {% else %}
+        "section_remark数据导入出错！"
+        {% endif %}
+    </div>
+
+    <script>
+        // get data
+        {% if data and not score.empty %}
+        var data = new Array();
+        var legend = new Array();
+
+        {% for key, value in data.items() %}
+        data.push({{ value }});
+        legend.push("{{ score.loc[score['score_id'] == key, 'score_name'].values[0] }}");
+        {% endfor %}
+
+        {% else %}
+        alert("section_data数据导入出错！");
+        {% endif %}
+
+        var numVertices = data.length;
+        var fontsize = parseInt(Math.min(window.innerWidth, window.innerHeight) / 50);
+
+        // get color
+        {% if color %}
+        var color = new Array();
+
+        {% for i in color %}
+        color.push("{{ i }}");
+        {% endfor %}
+
+        {% else %}
+        alert("section_color数据导入出错！");
+        {% endif %}
+
+        // get section_id
+        {% if section_id %}
+        var section_id = "{{ section_id }}";
+        {% else %}
+        alert("section_id数据导入出错！");
+        {% endif %}
+
+        // set specific_btn
+        let specific_btn = document.getElementById("specific_btn");
+        specific_btn.setAttribute("onclick", 'window.location.href = ("/section_specific_' + section_id + '")');
+
+        // get svg
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        let oSvg = document.createElementNS(SVG_NS, "svg");
+        oSvg.setAttribute("width", window.innerWidth.toString());
+        oSvg.setAttribute("height", window.innerHeight.toString());
+        document.body.appendChild(oSvg);
+    
+        // calculate coordinate of center
+        var centerX = window.innerWidth / 2;
+        
+        var chart_height = window.innerHeight - 1.5 * fontsize - 40;
+        var centerY = 1.5 * fontsize + 40 + chart_height / 2;
+        
+        // if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+        //     // if phone
+        //     switch (window.orientation) {
+        //         // landscape mode
+        //         case -90:
+        //         case 90:
+        //             var centerY = window.innerHeight * 12 / 20;
+        //             break;
+
+        //         // portrait mode
+        //         case 0:
+        //         case 180:
+        //             var centerY = window.innerHeight * 9 / 20;
+        //             break;
+
+        //         default:
+        //     }
+        // }
+        // else {
+        //     // if PC
+        //     if (window.innerWidth < window.innerHeight) {
+        //         var centerY = window.innerHeight * 9 / 20;
+        //     }
+        //     else {
+        //         var centerY = window.innerHeight * 11 / 20;
+        //     }
+        // }
+
+        // calculate coordinates of vertices
+        var angle = (Math.PI * 2) / numVertices;
+
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    let p_title = document.getElementById("p_title");
+                    var header_height = p_title.getBoundingClientRect().top + p_title.style.height;
+                    var radius = Math.min(centerX, centerY - header_height) * 0.6;
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    var radius = Math.min(centerX, centerY) * 0.7;
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            var radius = Math.min(centerX, window.innerHeight - centerY) * 0.7;
+        }
+
+        var vertices = [];
+        for (let i = 0; i < numVertices; i++) {
+            let x = centerX + Math.cos(i * angle - Math.PI / 2) * radius;
+            let y = centerY + Math.sin(i * angle - Math.PI / 2) * radius;
+            vertices.push({ x: x, y: y });
+        }
+
+        // set remark
+        let div_remark = document.getElementById("div_remark");
+        
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    div_remark.style['font-size'] = "1.2rem";
+                    div_remark.style.left = (vertices[Math.round(numVertices / 4)].x + 150).toString() + "px";
+                    div_remark.style.top = (window.innerHeight / 3).toString() + "px";
+                    div_remark.style.width = (window.innerWidth - vertices[Math.round(numVertices / 4)].x - 180).toString() + "px";
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    div_remark.style['font-size'] = "1.2rem";
+                    div_remark.style.left = "50px";
+                    div_remark.style.top = (vertices[Math.round(numVertices / 2)].y + 100).toString() + "px";
+                    div_remark.style.width = (window.innerWidth - 100).toString() + "px";
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            if (window.innerWidth < window.innerHeight) {
+                div_remark.style['font-size'] = "1.2rem";
+                div_remark.style.left = "50px";
+                div_remark.style.top = (vertices[Math.round(numVertices / 2)].y + 150).toString() + "px";
+                div_remark.style.width = (window.innerWidth - 100).toString() + "px";
+            }
+            else {
+                div_remark.style['font-size'] = "1.2rem";
+                div_remark.style.left = (vertices[Math.round(numVertices / 4)].x + 150).toString() + "px";
+                div_remark.style.top = (window.innerHeight / 3).toString() + "px";
+                div_remark.style.width = (window.innerWidth - vertices[Math.round(numVertices / 4)].x - 180).toString() + "px";
+            }
+        }
+
+        // draw radar chart
+        for (let i = 0; i < numVertices; i++) {
+            let oPolygon = document.createElementNS(SVG_NS, "polygon");
+            var points =
+                vertices[i].x.toString() + "," + vertices[i].y.toString() + " " +
+                vertices[(i + 1) % numVertices].x.toString() + "," + vertices[(i + 1) % numVertices].y.toString() + " " +
+                centerX.toString() + "," + centerY.toString();
+            var style = "fill:" + color[Math.round(data[i])] + ";";
+            oPolygon.setAttribute("points", points);
+            oPolygon.setAttribute("style", style);
+            oSvg.appendChild(oPolygon);
+        }
+
+        // draw grid
+        for (let i = 0; i < numVertices; i++) {
+            var style = "stroke: #FFFFFF; stroke-width: 1;"
+            let oLine_vertical = document.createElementNS(SVG_NS, "line");
+            oLine_vertical.setAttribute("x1", vertices[i].x.toString());
+            oLine_vertical.setAttribute("y1", vertices[i].y.toString());
+            oLine_vertical.setAttribute("x2", centerX.toString());
+            oLine_vertical.setAttribute("y2", centerY.toString());
+            oLine_vertical.setAttribute("style", style);
+            oSvg.appendChild(oLine_vertical);
+            for (let j = 1; j <= 5; j++) {
+                var x1 = centerX + Math.cos(i * angle - Math.PI / 2) * radius * j / 5;
+                var y1 = centerY + Math.sin(i * angle - Math.PI / 2) * radius * j / 5;
+                var x2 = centerX + Math.cos((i + 1) * angle - Math.PI / 2) * radius * j / 5;
+                var y2 = centerY + Math.sin((i + 1) * angle - Math.PI / 2) * radius * j / 5;
+                let oLine_horizontal = document.createElementNS(SVG_NS, "line");
+                oLine_horizontal.setAttribute("x1", x1.toString());
+                oLine_horizontal.setAttribute("y1", y1.toString());
+                oLine_horizontal.setAttribute("x2", x2.toString());
+                oLine_horizontal.setAttribute("y2", y2.toString());
+                oLine_horizontal.setAttribute("style", style);
+                oSvg.appendChild(oLine_horizontal);
+            }
+        }
+
+        // define gradient color
+        let oDefs = document.createElementNS(SVG_NS, "defs");
+        let oGradient = document.createElementNS(SVG_NS, "radialGradient");
+        oGradient.setAttribute("id", "gradient");
+        oGradient.setAttribute("cx", "50%");
+        oGradient.setAttribute("cy", "50%");
+        oGradient.setAttribute("r", "50%");
+        oGradient.setAttribute("fx", "50%");
+        oGradient.setAttribute("fy", "50%");
+        let oStop0 = document.createElementNS(SVG_NS, "stop");
+        oStop0.setAttribute("offset", "0%");
+        oStop0.setAttribute("style", "stop-color: " + color[0] + "; stop-opacity: 0.25;");
+        oGradient.appendChild(oStop0);
+        let oStop1 = document.createElementNS(SVG_NS, "stop");
+        oStop1.setAttribute("offset", "100%");
+        oStop1.setAttribute("style", "stop-color: " + color[0] + "; stop-opacity: 0.85;");
+        oGradient.appendChild(oStop1);
+        oDefs.appendChild(oGradient);
+        oSvg.appendChild(oDefs);
+
+        // draw data line
+        let oDataLine = document.createElementNS(SVG_NS, "polygon");
+        var points = "";
+        for (let i = 0; i < numVertices; i++) {
+            var x = centerX + Math.cos(i * angle - Math.PI / 2) * radius * data[i] / 5;
+            var y = centerY + Math.sin(i * angle - Math.PI / 2) * radius * data[i] / 5;
+            points += x.toString() + ", " + y.toString() + " ";
+        }
+        var fill = "url(#gradient)";
+        oDataLine.setAttribute("points", points);
+        oDataLine.setAttribute("fill", fill);
+        oSvg.appendChild(oDataLine);
+
+        // draw legend
+        for (let i = 0; i < numVertices; i++) {
+            if (i == 0) {
+                var x = vertices[0].x - (my_strlen(legend[i]) / 2) * fontsize;
+                var y = vertices[0].y - 1 * fontsize;
+            }
+            else if (i == numVertices / 2) {
+                var x = vertices[i].x - (my_strlen(legend[i]) / 2) * fontsize;
+                var y = vertices[i].y + 1.5 * fontsize;
+            }
+            else {
+                var x = (i < numVertices / 2)? vertices[i].x + fontsize: vertices[i].x - (my_strlen(legend[i]) + 1) * fontsize;
+                x = (x < 0)? 0: x;
+                x = (x > window.innerWidth - my_strlen(legend[i]) * fontsize)? window.innerWidth - my_strlen(legend[i]) * fontsize: x;
+                var y = (i < numVertices / 2)? vertices[i].y + fontsize: vertices[i].y;
+            }
+            let oText = document.createElementNS(SVG_NS, "text");
+            oText.setAttribute("x", x.toString());
+            oText.setAttribute("y", y.toString());
+            oText.setAttribute("fill", "#000000");
+            oText.setAttribute("font-size", fontsize);
+            oText.innerHTML = legend[i];
+            oSvg.appendChild(oText);
+        }
+
+        function my_strlen(str) {
+            let strlen = 0;
+            for (let i = 0; i < str.length; i++) {
+                if (str.charCodeAt(i) > 255)
+                    strlen += 1;
+                else  
+                    strlen += 0.5;
+            }
+            return strlen;
+        }
+
+        // monitor clicks
+        oSvg.addEventListener("click", function(event) {
+            var rect = oSvg.getBoundingClientRect();
+            var x = event.clientX - rect.left;
+            var y = event.clientY - rect.top;
+
+            // in which triangle is point
+            var res = whichTriangleIsIn(x, y);
+            // trigger event
+            if (res >= 0) {
+                window.location.href = "/section_specific_" + section_id;
+            }
+        });
+
+        // calculate which triangle point is in 
+        function whichTriangleIsIn(x, y) {
+            for (let i = 0; i < numVertices; i++) {
+                if (isPointInTriangle(x, y, centerX, centerY, vertices[i].x, vertices[i].y, vertices[(i + 1) % numVertices].x, vertices[(i + 1) % numVertices].y)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        // judge if point is in triangle
+        function isPointInTriangle(px, py, x1, y1, x2, y2, x3, y3) {
+            var d1 = sign(px, py, x1, y1, x2, y2);
+            var d2 = sign(px, py, x2, y2, x3, y3);
+            var d3 = sign(px, py, x3, y3, x1, y1);
+            var hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+            var hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+            return !(hasNeg && hasPos);
+        }
+
+        // calculate sign in relation between point and line
+        function sign(px, py, x1, y1, x2, y2) {
+            return (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+        }
+    </script>
+</body>
+</html>

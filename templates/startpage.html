@@ -1,0 +1,149 @@
+<!--
+Module Name: Frontend - Startpage
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module is the entrance of the model.
+    <=> '/' <=> url_for('root')
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        开始测试 - 企业数字化转型风险评估模型
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 120px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div>
+            <div style="height: 50px;" />
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <p style="font-size: 1.5rem; margin-top: 0%;">
+                    企业数字化转型风险评估模型
+                </p>
+            </div>
+        </div>
+        <div style="text-align: center;">
+            <p id="p1" style="text-align: left; font-size: 1.2rem; padding-left: 15px;">
+                说明：
+            </p>
+        </div>
+        <div>
+            <p id="p2" style="font-size: 1.2rem; font-family: KaiTi; line-height: 30px; padding: 8px 4px 8px 8px; border-radius: 10px; border: 2px solid #BBE5FF;">
+                1、本次问卷用于综合评估企业数字化转型的能力现状。
+                <br>
+                2、问卷从“战略贯通状况、资源匹配程度”、“组织动态能力”、“IT数据与项目管理能力”三个维度综合评估企业能力。
+                <br>
+                3、本次评估采用“基于现象和行为的多层次描述法”。基于谨慎原则，如果同一道题有两个连续选项都比较符合企业现状，请选择靠后的选项。
+                <br>
+                4、本次评估预计耗时20分钟。
+            </p>
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <button type="button" class="button blue" onclick='window.location.href = ("/question")'>
+                    开始评估
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // get p & div
+        let p1 = document.getElementById("p1");
+        let p2 = document.getElementById("p2");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    p1.style.margin = "5% 10% 0 10%";
+                    p2.style.margin = "2% 10%";
+                    break;
+                    
+                // portrait mode
+                case 0:
+                case 180:
+                    p1.style.margin = "12% 10% 0 10%";
+                    p2.style.margin = "2% 8%";
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            p1.style.margin = "5% 10% 1% 10%";
+            p2.style.margin = "0 10% 2% 10%";
+        }
+    </script>
+</body>
+</html>

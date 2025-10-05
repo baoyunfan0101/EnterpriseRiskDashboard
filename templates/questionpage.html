@@ -1,0 +1,344 @@
+<!--
+Module Name: Frontend - Questionpage
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module is to collect the answers of q1 ~ q...
+    <=> '/question' <=> url_for('question')
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if not question.empty %}
+            {% if last_question %}
+            问题{{ question[0][1:] }}/{{ last_question[1:] }} - 企业数字化转型风险评估模型
+            {% else %}
+            最后一个问题加载出错！ - 企业数字化转型风险评估模型
+            {% endif %}
+        {% else %}
+        问题编号加载出错！ - 企业数字化转型风险评估模型
+        {% endif %}
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        .button {
+            width: 100px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+        .round {
+            width: 130px;
+            text-align: left;
+            padding-left: 15px;
+        }
+        .round:after {
+            position: absolute;
+            display: inline-block;
+            content: "□";
+            top: 50%;
+            right: 8px;
+            margin-top: -10px;
+            width: 17px;
+            height: 20px;
+            text-align: center;
+            padding: 0 1px;
+            line-height: 18px;
+            font-size: 10px;
+            font-weight: normal;
+            border-radius: 50%;
+            text-shadow: -2px 0 1px #333333;
+            -webkit-transform: rotate(-90deg);
+            -moz-transform: rotate(-90deg);
+            transform: rotate(-90deg);
+        }
+        .blue.round:after {
+            box-shadow: 1px 0 1px rgba(255,255,255,.8) inset, 1px 0 1px rgba(18,85,128,.9);
+            background: -webkit-linear-gradient(top,#1E7DB9,#2B85BD);
+            background: -moz-linear-gradient(top,#1E7DB9,#2B85BD);
+            background: linear-gradient(top,#1E7DB9,#2B85BD);
+        }
+        .relative {
+            position: relative;
+        }
+        .radio-group {
+            display: flex;
+            flex-direction: row;
+            padding: 5px 10px;
+        }
+        .radio-group i {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            display: block;
+            border: 1px solid #AAAAAA;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+        }
+        .radio-group i+i {
+            margin: 2px;
+            border: 0;
+            width: 18px;
+            height: 18px;
+        }
+        .radio-group input[type="radio"] {
+            opacity: 0;
+            margin-right: 10px;
+        }
+        .radio-group input[type="radio"]:checked+i {
+            border: 1px solid #2E88C0;
+        }
+        .radio-group input[type="radio"]:checked+i+i {
+            background: #42A4E0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div>
+            <div style="float: right;">
+                <button id="review" type="button" class="button blue round" onclick="review_clicked()">
+                    问题导览
+                </button>
+            </div>
+        </div>
+        <div>
+            <div id="question_num" style="font-size: 1.2rem;">
+                {% if not question.empty %}
+                    {% if last_question %}
+                    问题{{ question[0][1:] }}/{{ last_question[1:] }}
+                    {% else %}
+                    最后一个问题加载出错！
+                    {% endif %}
+                {% else %}
+                问题编号加载出错！
+                {% endif %}
+            </div>
+        </div>
+        <div style="text-align: left;">
+            <div id="stem" style="font-size: 1.2rem; padding: 10px; border-radius: 10px; background-color: #BBE5FF;">
+                {% if not question.empty %}
+                {{ question[2] }}
+                {% else %}
+                题干加载出错！
+                {% endif %}
+            </div>
+        </div>
+        <div style="text-align: left;">
+            <form id="form" action="/question" method="post">
+                
+                <label id="label_A" class="radio-group relative">
+                    <input type="radio" name="question" value="A">
+                    <i></i>
+                    <i></i>
+                    <div id="div_A" style="margin: 0 0 10px 0; padding-left: 5px; float: left;">
+                    </div>
+                </label>
+
+                <label id="label_B" class="radio-group relative">
+                    <input type="radio" name="question" value="B">
+                    <i></i>
+                    <i></i>
+                    <div id="div_B" style="margin: 0 0 10px 0; padding-left: 5px; float: left;">
+                    </div>
+                </label>
+
+                <label id="label_C" class="radio-group relative">
+                    <input type="radio" name="question" value="C">
+                    <i></i>
+                    <i></i>
+                    <div id="div_C" style="margin: 0 0 10px 0; padding-left: 5px; float: left;">
+                    </div>
+                </label>
+
+                <label id="label_D" class="radio-group relative">
+                    <input type="radio" name="question" value="D">
+                    <i></i>
+                    <i></i>
+                    <div id="div_D" style="margin: 0 0 10px 0; padding-left: 5px; float: left;">
+                    </div>
+                </label>
+
+                <label id="label_E" class="radio-group relative">
+                    <input type="radio" name="question" value="E">
+                    <i></i>
+                    <i></i>
+                    <div id="div_E" style="margin: 0 0 10px 0; padding-left: 5px; float: left;">
+                    </div>
+                </label>
+
+                <div style="float: left; margin-top: 2%;">
+                    <button id="last_btn" type="submit" class="button blue" name="last_question" value="last_question">
+                        上一题
+                    </button>
+                </div>
+                <div style="float: right; margin-top: 2%;">
+                    <button id="next_btn" type="submit" class="button blue" name="next_question" value="next_question">
+                        下一题
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // get p & form
+        let question_num = document.getElementById("question_num");
+        let stem = document.getElementById("stem");
+        let form = document.getElementById("form");
+
+        // set style
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    question_num.style.margin = "0 10%";
+                    stem.style.margin = "5% 10%";
+                    form.style.margin = "0 10%";
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    question_num.style.margin = "0 10%";
+                    stem.style.margin = "5% 10%";
+                    form.style.margin = "0";
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            question_num.style.margin = "0 10% 2% 10%";
+            stem.style.margin = "0 10%";
+            form.style.margin = "2% 15% 0 10%";
+        }
+
+        // init form
+        {% if not question.empty %}
+        var choise = new Array();
+
+        {% for i in range(3, 8) %}
+        choise.push("{{ question[i] }}");
+        {% endfor %}
+
+        {% else %}
+        alert("选项加载出错！");
+        {% endif %}
+
+        var value_list = ["A", "B", "C", "D", "E"];
+        for (let i = 0, j = 0; i < choise.length; i++) {
+            if (choise[i] != "none") {
+                let div = document.getElementById("div_" + value_list[i]);
+                div.innerText = value_list[j] + ". " + choise[i];
+                j++;
+            }
+            else {
+                let label = document.getElementById("label_" + value_list[i]);
+                label.style.visibility = "hidden";
+                label.style.display = "none";
+            }
+        }
+
+        // init ratio
+        {% if answer %}
+        var answer = "{{ answer }}";
+        {% else %}
+        alert("初始答案加载出错！");
+        {% endif %}
+        let ratio = document.getElementsByName("question");
+
+        for (let i = 0; i < ratio.length; i++) {
+            if (ratio[i].value == answer) {
+                ratio[i].checked = "checked";
+            }
+        }
+
+        // init button
+        {% if not question.empty %}
+        question_id = "{{ question[0] }}";
+        {% else %}
+        alert("问题编号加载出错！");
+        {% endif %}
+        {% if last_question %}
+        last_question = "{{ last_question }}";
+        {% else %}
+        alert("最后一个问题加载出错！");
+        {% endif %}
+        if (question_id == "q1") {
+            let last_btn = document.getElementById("last_btn");
+            last_btn.style.visibility = "hidden";
+            last_btn.style.display = "none";
+        }
+        if (question_id == last_question) {
+            let next_btn = document.getElementById("next_btn");
+            next_btn.style.width = "120px";
+            next_btn.innerText = "完成评估";
+        }
+
+        // when button of review clicked, post the form
+        function review_clicked() {
+            form.submit();
+        }
+    </script>
+</body>
+</html>

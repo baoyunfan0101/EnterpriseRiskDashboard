@@ -1,0 +1,771 @@
+<!--
+Module Name: Frontend - Radar
+Project Name: The model for Assessing Risks in Enterprise Digital Transformation
+Author: Bao Yunfan
+Institution: Tongji University
+Illustration: This module is to demonstrate the overall result of the model by radar chart.
+    <=> '/radar'    <=> url_for('radar')
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        总体评价 - 企业数字化转型风险评估模型
+    </title>
+    <style type="text/css">
+        .container {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+        }
+        svg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .button {
+            width: 80px;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 1px #333333;
+            border-radius: 5px;
+            margin: 10px 10px 10px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .button.black {
+            border: 1px solid #333333;
+            box-shadow: 0 1px 2px #8B8B8B inset, 0 -1px 0 #3D3D3D inset, 0 -2px 3px #8B8B8B inset;
+            background: -webkit-linear-gradient(top,#656565,#4C4C4C);
+            background: -moz-linear-gradient(top,#656565,#4A4A4A);
+            background: linear-gradient(top,#656565,#4A4A4A);
+        }
+        .button.blue {
+            border: 1px solid #1E7BD9;
+            box-shadow: 0 1px 2px #8FCAEE inset, 0 -1px 0 #497897 inset, 0 -2px 3px #8FCAEE inset;
+            background: -webkit-linear-gradient(top,#42A4E0,#2E88C0);
+            background: -moz-linear-gradient(top,#42A4E0,#2E88C0);
+            background: linear-gradient(top,#42A4E0,#2E88C0);
+        }
+        .black:hover {
+            background: -webkit-linear-gradient(top,#818181,#575757);
+            background: -moz-linear-gradient(top,#818181,#575757);
+            background: linear-gradient(top,#818181,#575757);
+        }
+        .blue:hover {
+            background: -webkit-linear-gradient(top,#70BFEF,#4097CE);
+            background: -moz-linear-gradient(top,#70BFEF,#4097CE);
+            background: linear-gradient(top,#70BFEF,#4097CE);
+        }
+        .black:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #111111 inset, 0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#424242,#575757);
+            background: -moz-linear-gradient(top,#424242,#575757);
+            background: linear-gradient(top,#424242,#575757);
+        }
+        .blue:active {
+            top: 1px;
+            box-shadow: 0 1px 3px #114566 inset,0 3px 0 #FFFFFF;
+            background: -webkit-linear-gradient(top,#1A71A8,#1976B1);
+            background: -moz-linear-gradient(top,#1A71A8,#1976B1);
+            background: linear-gradient(top,#1A71A8,#1976B1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <div style="float: left;">
+                <button type="button" class="button blue" onclick='window.location.href = ("/exit")'>
+                    退出
+                </button>
+            </div>
+        </div>
+        <div>
+            <div style="text-align: center;">
+                <p id="p_title" style="font-size: 1.5rem; margin-top: 0;">
+                    企业数字化转型风险评估模型
+                    <br>
+                    总体评价
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // get data
+        {% if data %}
+        var data = new Array();
+        var legend = new Array();
+
+        {% for key, value in data.items() %}
+        legend.push("{{ key }}");
+        data.push({{ value }});
+        {% endfor %}
+
+        {% else %}
+        alert("radar_data数据导入出错！");
+        {% endif %}
+
+        var numVertices = data.length - 1;
+        var data_reference = data[numVertices];
+
+        // get section_name
+        {% if radar_name %}
+        var radar_name = new Array();
+
+        {% for i in radar_name %}
+        radar_name.push("{{ i }}");
+        {% endfor %}
+
+        {% else %}
+        alert("radar_name数据导入出错！");
+        {% endif %}
+
+        // get color
+        {% if color %}
+        var color_r = ["{{ color[0][6] }}", "{{ color[0][7] }}"];
+        var color_g = ["{{ color[1][6] }}", "{{ color[1][7] }}"];
+        var color_b = ["{{ color[2][6] }}", "{{ color[2][7] }}"];
+        {% else %}
+        alert("radar_color数据导入出错！");
+        {% endif %}
+
+        var color_data = '#414397';
+        var color_reference = '#B83838';
+        var fontsize = parseInt(Math.min(window.innerWidth, window.innerHeight) / 50);
+
+        // get svg
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        let oSvg = document.createElementNS(SVG_NS, "svg");
+        oSvg.setAttribute("width", window.innerWidth.toString());
+        oSvg.setAttribute("height", window.innerHeight.toString());
+        document.body.appendChild(oSvg);
+    
+        // calculate coordinate of center
+        var centerX = window.innerWidth / 2;
+
+        var chart_height = window.innerHeight - 3 * fontsize - 40;
+        var centerY = 3 * fontsize + 40 + chart_height / 2;
+
+        // if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+        //     // if phone
+        //     switch (window.orientation) {
+                
+        //         // landscape mode
+        //         case -90:
+        //         case 90:
+        //             var centerY = window.innerHeight * 12 / 20;
+        //             break;
+
+        //         // portrait mode
+        //         case 0:
+        //         case 180:
+        //             var centerY = window.innerHeight * 9 / 20;
+        //             break;
+
+        //         default:
+        //     }
+        // }
+        // else {
+        //     // if PC
+        //     if (window.innerWidth < window.innerHeight) {
+        //         var centerY = window.innerHeight * 9 / 20;
+        //     }
+        //     else {
+        //         var centerY = window.innerHeight * 11 / 20;
+        //     }
+        // }
+
+        // calculate coordinates of vertices
+        var angle = (Math.PI * 2) / numVertices;
+
+        
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    let p_title = document.getElementById("p_title");
+                    var header_height = p_title.getBoundingClientRect().top + p_title.style.height;
+                    var radius = Math.min(centerX, centerY - header_height) * 0.6;
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    var radius = Math.min(centerX, centerY) * 0.7;
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            var radius = Math.min(centerX, window.innerHeight - centerY) * 0.7;
+        }
+
+        
+        var vertices = [];
+        for (let i = 0; i < numVertices; i++) {
+            var x = centerX + Math.cos(i * angle - Math.PI / 2) * radius;
+            var y = centerY + Math.sin(i * angle - Math.PI / 2) * radius;
+            vertices.push({ x: x, y: y });
+        }
+
+        // draw side legend
+        var block_width = "60";
+        var block_height = "30";
+
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    var side_block_x = 20;
+                    var side_text_x = 85;
+                    var side_y = window.innerHeight - 180;
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    var side_block_x = 75;
+                    var side_text_x = 140;
+                    var side_y = window.innerHeight - 200;
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            if (window.innerWidth < window.innerHeight) {
+                var side_block_x = 75;
+                var side_text_x = 140;
+                var side_y = window.innerHeight - 200;
+            }
+            else {
+                var side_block_x = window.innerWidth - 10 * fontsize - 80;
+                var side_text_x = window.innerWidth - 10 * fontsize - 15;
+                var side_y = window.innerHeight * 2 / 3;
+            }
+        }
+
+        let oSideBlock1 = document.createElementNS(SVG_NS, "rect");
+        oSideBlock1.setAttribute("x", side_block_x.toString());
+        oSideBlock1.setAttribute("y", side_y.toString());
+        oSideBlock1.setAttribute("width", block_width);
+        oSideBlock1.setAttribute("height", block_height);
+        oSideBlock1.setAttribute("fill", "#FF5555");
+        oSvg.appendChild(oSideBlock1);
+
+        let oSideBlock2 = document.createElementNS(SVG_NS, "rect");
+        oSideBlock2.setAttribute("x", side_block_x.toString());
+        oSideBlock2.setAttribute("y", (side_y + 45).toString());
+        oSideBlock2.setAttribute("width", block_width);
+        oSideBlock2.setAttribute("height", block_height);
+        oSideBlock2.setAttribute("fill", "#75FA8B");
+        oSvg.appendChild(oSideBlock2);
+
+        let oSideBlock3 = document.createElementNS(SVG_NS, "rect");
+        oSideBlock3.setAttribute("x", side_block_x.toString());
+        oSideBlock3.setAttribute("y", (side_y + 90).toString());
+        oSideBlock3.setAttribute("width", block_width);
+        oSideBlock3.setAttribute("height", block_height);
+        oSideBlock3.setAttribute("fill", "#5555FF");
+        oSvg.appendChild(oSideBlock3);
+
+        let oSideText1 = document.createElementNS(SVG_NS, "text");
+        oSideText1.setAttribute("x", side_text_x.toString());
+        oSideText1.setAttribute("y", (side_y + 14 + fontsize / 2).toString());
+        oSideText1.setAttribute("fill", "#000000");
+        oSideText1.setAttribute("font-size", fontsize);
+        oSideText1.innerHTML = radar_name[0];
+        oSvg.appendChild(oSideText1);
+
+        let oSideText2 = document.createElementNS(SVG_NS, "text");
+        oSideText2.setAttribute("x", side_text_x.toString());
+        oSideText2.setAttribute("y", (side_y + 59 + fontsize / 2).toString());
+        oSideText2.setAttribute("fill", "#000000");
+        oSideText2.setAttribute("font-size", fontsize);
+        oSideText2.innerHTML = radar_name[1];
+        oSvg.appendChild(oSideText2);
+
+        let oSideText3 = document.createElementNS(SVG_NS, "text");
+        oSideText3.setAttribute("x", side_text_x.toString());
+        oSideText3.setAttribute("y", (side_y + 104 + fontsize / 2).toString());
+        oSideText3.setAttribute("fill", "#000000");
+        oSideText3.setAttribute("font-size", fontsize);
+        oSideText3.innerHTML = radar_name[2];
+        oSvg.appendChild(oSideText3);
+
+        let oSideText0 = document.createElementNS(SVG_NS, "text");
+        oSideText0.setAttribute("x", side_block_x.toString());
+        oSideText0.setAttribute("y", (side_y + 149 + fontsize / 2).toString());
+        oSideText0.setAttribute("fill", "#000000");
+        oSideText0.setAttribute("font-size", fontsize);
+        oSideText0.innerHTML = "点击图中对应区域查看详细报告";
+        oSvg.appendChild(oSideText0);
+
+        if (navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) {
+            // if phone
+            switch (window.orientation) {
+                // landscape mode
+                case -90:
+                case 90:
+                    side_block_x = 20;
+                    side_text_x = 85;
+                    side_y = window.innerHeight - 300;
+                    break;
+
+                // portrait mode
+                case 0:
+                case 180:
+                    side_block_x = 10 * fontsize + 140;
+                    side_text_x = 10 * fontsize + 215;
+                    side_y = window.innerHeight - 185;
+                    break;
+
+                default:
+            }
+        }
+        else {
+            // if PC
+            if (window.innerWidth < window.innerHeight) {
+                side_block_x = 10 * fontsize + 140;
+                side_text_x = 10 * fontsize + 215;
+                side_y = window.innerHeight - 185;
+            }
+            else {
+                side_y = window.innerHeight / 3;
+            }
+        }
+
+        let oSideLine1 = document.createElementNS(SVG_NS, "line");
+        oSideLine1.setAttribute("x1", side_block_x.toString());
+        oSideLine1.setAttribute("y1", side_y.toString());
+        oSideLine1.setAttribute("x2", (side_block_x + 60).toString());
+        oSideLine1.setAttribute("y2", side_y.toString());
+        oSideLine1.setAttribute("stroke-width", '3');
+        oSideLine1.setAttribute("stroke", color_data);
+        oSvg.appendChild(oSideLine1);
+
+        let oSideLine2 = document.createElementNS(SVG_NS, "line");
+        oSideLine2.setAttribute("x1", side_block_x.toString());
+        oSideLine2.setAttribute("y1", (side_y + 45).toString());
+        oSideLine2.setAttribute("x2", (side_block_x + 60).toString());
+        oSideLine2.setAttribute("y2", (side_y + 45).toString());
+        oSideLine2.setAttribute("stroke-width", '3');
+        oSideLine2.setAttribute("stroke", color_reference);
+        oSvg.appendChild(oSideLine2);
+
+        let oSideText4 = document.createElementNS(SVG_NS, "text");
+        oSideText4.setAttribute("x", side_text_x.toString());
+        oSideText4.setAttribute("y", (side_y - 1 + fontsize / 2).toString());
+        oSideText4.setAttribute("fill", "#000000");
+        oSideText4.setAttribute("font-size", fontsize);
+        oSideText4.innerHTML = "当前评估结果";
+        oSvg.appendChild(oSideText4);
+
+        let oSideText5 = document.createElementNS(SVG_NS, "text");
+        oSideText5.setAttribute("x", side_text_x.toString());
+        oSideText5.setAttribute("y", (side_y + 44 + fontsize / 2).toString());
+        oSideText5.setAttribute("fill", "#000000");
+        oSideText5.setAttribute("font-size", fontsize);
+        oSideText5.innerHTML = legend[numVertices];
+        oSvg.appendChild(oSideText5);
+
+        // draw radar chart
+        for (let i = 0; i < numVertices; i++) {
+            let oPolygon = document.createElementNS(SVG_NS, "polygon");
+            var points =
+                vertices[i].x.toString() + "," + vertices[i].y.toString() + " " +
+                vertices[(i + 1) % numVertices].x.toString() + "," + vertices[(i + 1) % numVertices].y.toString() + " " +
+                centerX.toString() + "," + centerY.toString();
+            var style = "fill:";
+            if (i < 4) {
+                style += color_r[i % 2];
+            }
+            else if (i < 7) {
+                style += color_g[i % 2];
+            }
+            else {
+                style += color_b[i % 2];
+            }
+            style += ";"
+            oPolygon.setAttribute("id", "triangle" + i.toString());
+            oPolygon.setAttribute("points", points);
+            oPolygon.setAttribute("style", style);
+            oSvg.appendChild(oPolygon);
+        }
+
+        // draw grid
+        for (let i = 0; i < numVertices; i++) {
+            var style = "stroke: #FFFFFF; stroke-width: 1;"
+            let oLine_vertical = document.createElementNS(SVG_NS, "line");
+            oLine_vertical.setAttribute("x1", vertices[i].x.toString());
+            oLine_vertical.setAttribute("y1", vertices[i].y.toString());
+            oLine_vertical.setAttribute("x2", centerX.toString());
+            oLine_vertical.setAttribute("y2", centerY.toString());
+            oLine_vertical.setAttribute("style", style);
+            oSvg.appendChild(oLine_vertical);
+            for (let j = 1; j <= 5; j++) {
+                var x1 = centerX + Math.cos(i * angle - Math.PI / 2) * radius * j / 5;
+                var y1 = centerY + Math.sin(i * angle - Math.PI / 2) * radius * j / 5;
+                var x2 = centerX + Math.cos((i + 1) * angle - Math.PI / 2) * radius * j / 5;
+                var y2 = centerY + Math.sin((i + 1) * angle - Math.PI / 2) * radius * j / 5;
+                let oLine_horizontal = document.createElementNS(SVG_NS, "line");
+                oLine_horizontal.setAttribute("x1", x1.toString());
+                oLine_horizontal.setAttribute("y1", y1.toString());
+                oLine_horizontal.setAttribute("x2", x2.toString());
+                oLine_horizontal.setAttribute("y2", y2.toString());
+                oLine_horizontal.setAttribute("style", style);
+                oSvg.appendChild(oLine_horizontal);
+            }
+        }
+
+        // draw reference line
+        let oReferenceLine = document.createElementNS(SVG_NS, "polygon");
+        var points = "";
+        for (let i = 0; i < numVertices; i++) {
+            var x = centerX + Math.cos(i * angle - Math.PI / 2) * radius * data_reference / 5;
+            var y = centerY + Math.sin(i * angle - Math.PI / 2) * radius * data_reference / 5;
+            points += x.toString() + ", " + y.toString() + " ";
+        }
+        var style = "fill: none; stroke: " + color_reference + "; stroke-width: 3;";
+        oReferenceLine.setAttribute("points", points);
+        oReferenceLine.setAttribute("style", style);
+        oSvg.appendChild(oReferenceLine);
+
+        // draw data line
+        let oDataLine = document.createElementNS(SVG_NS, "polygon");
+        var points = "";
+        for (let i = 0; i < numVertices; i++) {
+            var x = centerX + Math.cos(i * angle - Math.PI / 2) * radius * data[i] / 5;
+            var y = centerY + Math.sin(i * angle - Math.PI / 2) * radius * data[i] / 5;
+            points += x.toString() + ", " + y.toString() + " ";
+        }
+        var style = "fill: none; stroke: " + color_data + "; stroke-width: 3;";
+        oDataLine.setAttribute("points", points);
+        oDataLine.setAttribute("style", style);
+        oSvg.appendChild(oDataLine);
+
+        // draw legend
+        for (let i = 0; i < numVertices; i++) {
+            if (i == 0) {
+                var x = vertices[0].x - (my_strlen(legend[i]) / 2) * fontsize;
+                var y = vertices[0].y - 1 * fontsize;
+            }
+            else if (i == numVertices / 2) {
+                var x = vertices[i].x - (my_strlen(legend[i]) / 2) * fontsize;
+                var y = vertices[i].y + 1.5 * fontsize;
+            }
+            else {
+                var x = (i < numVertices / 2)? vertices[i].x + fontsize: vertices[i].x - (my_strlen(legend[i]) + 1) * fontsize;
+                x = (x < 0)? 0: x;
+                x = (x > window.innerWidth - my_strlen(legend[i]) * fontsize)? window.innerWidth - my_strlen(legend[i]) * fontsize: x;
+                var y = (i < numVertices / 2)? vertices[i].y + fontsize: vertices[i].y;
+            }
+            let oText = document.createElementNS(SVG_NS, "text");
+            oText.setAttribute("x", x.toString());
+            oText.setAttribute("y", y.toString());
+            oText.setAttribute("fill", "#000000");
+            oText.setAttribute("font-size", fontsize);
+            oText.innerHTML = legend[i];
+            oSvg.appendChild(oText);
+        }
+
+        function my_strlen(str) {
+            let strlen = 0;
+            for (let i = 0; i < str.length; i++) {
+                if (str.charCodeAt(i) > 255)
+                    strlen += 1;
+                else  
+                    strlen += 0.5;
+            }
+            return strlen;
+        }
+
+        // moniter mousedown & mouseup (touchstart & touchend & touchcancel)
+        var oTriangle0 = document.getElementById("triangle0");
+        var oTriangle1 = document.getElementById("triangle1");
+        var oTriangle2 = document.getElementById("triangle2");
+        var oTriangle3 = document.getElementById("triangle3");
+        var oTriangle4 = document.getElementById("triangle4");
+        var oTriangle5 = document.getElementById("triangle5");
+        var oTriangle6 = document.getElementById("triangle6");
+        var oTriangle7 = document.getElementById("triangle7");
+        var oTriangle8 = document.getElementById("triangle8");
+        var oTriangle9 = document.getElementById("triangle9");
+
+        oSideBlock1.addEventListener("mousedown", function() {
+            oTriangle0.style.fill = "#FF5555";
+            oTriangle1.style.fill = "#FF5555";
+            oTriangle2.style.fill = "#FF5555";
+            oTriangle3.style.fill = "#FF5555";
+        });
+
+        oSideBlock1.addEventListener("touchstart", function() {
+            oTriangle0.style.fill = "#FF5555";
+            oTriangle1.style.fill = "#FF5555";
+            oTriangle2.style.fill = "#FF5555";
+            oTriangle3.style.fill = "#FF5555";
+        });
+
+        oSideText1.addEventListener("mousedown", function() {
+            oTriangle0.style.fill = "#FF5555";
+            oTriangle1.style.fill = "#FF5555";
+            oTriangle2.style.fill = "#FF5555";
+            oTriangle3.style.fill = "#FF5555";
+        });
+
+        oSideText1.addEventListener("touchstart", function() {
+            oTriangle0.style.fill = "#FF5555";
+            oTriangle1.style.fill = "#FF5555";
+            oTriangle2.style.fill = "#FF5555";
+            oTriangle3.style.fill = "#FF5555";
+        });
+
+        oSideBlock2.addEventListener("mousedown", function() {
+            oTriangle4.style.fill = "#75FA8B";
+            oTriangle5.style.fill = "#75FA8B";
+            oTriangle6.style.fill = "#75FA8B";
+        });
+
+        oSideBlock2.addEventListener("touchstart", function() {
+            oTriangle4.style.fill = "#75FA8B";
+            oTriangle5.style.fill = "#75FA8B";
+            oTriangle6.style.fill = "#75FA8B";
+        });
+
+        oSideText2.addEventListener("mousedown", function() {
+            oTriangle4.style.fill = "#75FA8B";
+            oTriangle5.style.fill = "#75FA8B";
+            oTriangle6.style.fill = "#75FA8B";
+        });
+
+        oSideText2.addEventListener("touchstart", function() {
+            oTriangle4.style.fill = "#75FA8B";
+            oTriangle5.style.fill = "#75FA8B";
+            oTriangle6.style.fill = "#75FA8B";
+        });
+
+        oSideBlock3.addEventListener("mousedown", function() {
+            oTriangle7.style.fill = "#5555FF";
+            oTriangle8.style.fill = "#5555FF";
+            oTriangle9.style.fill = "#5555FF";
+        });
+
+        oSideBlock3.addEventListener("touchstart", function() {
+            oTriangle7.style.fill = "#5555FF";
+            oTriangle8.style.fill = "#5555FF";
+            oTriangle9.style.fill = "#5555FF";
+        });
+
+        oSideText3.addEventListener("mousedown", function() {
+            oTriangle7.style.fill = "#5555FF";
+            oTriangle8.style.fill = "#5555FF";
+            oTriangle9.style.fill = "#5555FF";
+        });
+
+        oSideText3.addEventListener("touchstart", function() {
+            oTriangle7.style.fill = "#5555FF";
+            oTriangle8.style.fill = "#5555FF";
+            oTriangle9.style.fill = "#5555FF";
+        });
+
+        // define gradient color
+        let oDefs = document.createElementNS(SVG_NS, "defs");
+
+        let oGradient1 = document.createElementNS(SVG_NS, "radialGradient");
+        oGradient1.setAttribute("id", "gradient1");
+        oGradient1.setAttribute("cx", "50%");
+        oGradient1.setAttribute("cy", "50%");
+        oGradient1.setAttribute("r", "50%");
+        oGradient1.setAttribute("fx", "50%");
+        oGradient1.setAttribute("fy", "50%");
+        let oStop10 = document.createElementNS(SVG_NS, "stop");
+        oStop10.setAttribute("offset", "0%");
+        oStop10.setAttribute("style", "stop-color: " + color_data + "; stop-opacity: 0.25;");
+        oGradient1.appendChild(oStop10);
+        let oStop11 = document.createElementNS(SVG_NS, "stop");
+        oStop11.setAttribute("offset", "100%");
+        oStop11.setAttribute("style", "stop-color: " + color_data + "; stop-opacity: 0.85;");
+        oGradient1.appendChild(oStop11);
+        oDefs.appendChild(oGradient1);
+
+        let oGradient2 = document.createElementNS(SVG_NS, "radialGradient");
+        oGradient2.setAttribute("id", "gradient2");
+        oGradient2.setAttribute("cx", "50%");
+        oGradient2.setAttribute("cy", "50%");
+        oGradient2.setAttribute("r", "50%");
+        oGradient2.setAttribute("fx", "50%");
+        oGradient2.setAttribute("fy", "50%");
+        let oStop20 = document.createElementNS(SVG_NS, "stop");
+        oStop20.setAttribute("offset", "0%");
+        oStop20.setAttribute("style", "stop-color: " + color_reference + "; stop-opacity: 0.25;");
+        oGradient2.appendChild(oStop20);
+        let oStop21 = document.createElementNS(SVG_NS, "stop");
+        oStop21.setAttribute("offset", "100%");
+        oStop21.setAttribute("style", "stop-color: " + color_reference + "; stop-opacity: 0.85;");
+        oGradient2.appendChild(oStop21);
+        oDefs.appendChild(oGradient2);
+
+        oSvg.appendChild(oDefs);
+
+        oSideLine1.addEventListener("mousedown", function() {
+            oDataLine.style.stroke = "none";
+            oDataLine.style.fill = "url(#gradient1)";
+        });
+
+        oSideLine1.addEventListener("touchstart", function() {
+            oDataLine.style.stroke = "none";
+            oDataLine.style.fill = "url(#gradient1)";
+        });
+
+        oSideText4.addEventListener("mousedown", function() {
+            oDataLine.style.stroke = "none";
+            oDataLine.style.fill = "url(#gradient1)";
+        });
+
+        oSideText4.addEventListener("touchstart", function() {
+            oDataLine.style.stroke = "none";
+            oDataLine.style.fill = "url(#gradient1)";
+        });
+
+        oSideLine2.addEventListener("mousedown", function() {
+            oReferenceLine.style.stroke = "none";
+            oReferenceLine.style.fill = "url(#gradient2)";
+        });
+
+        oSideLine2.addEventListener("touchstart", function() {
+            oReferenceLine.style.stroke = "none";
+            oReferenceLine.style.fill = "url(#gradient2)";
+        });
+
+        oSideText5.addEventListener("mousedown", function() {
+            oReferenceLine.style.stroke = "none";
+            oReferenceLine.style.fill = "url(#gradient2)";
+        });
+
+        oSideText5.addEventListener("touchstart", function() {
+            oReferenceLine.style.stroke = "none";
+            oReferenceLine.style.fill = "url(#gradient2)";
+        });
+        
+
+        oSvg.addEventListener("mouseup", function() {
+            oTriangle0.style.fill = color_r[0];
+            oTriangle1.style.fill = color_r[1];
+            oTriangle2.style.fill = color_r[0];
+            oTriangle3.style.fill = color_r[1];
+            oTriangle4.style.fill = color_g[0];
+            oTriangle5.style.fill = color_g[1];
+            oTriangle6.style.fill = color_g[0];
+            oTriangle7.style.fill = color_b[1];
+            oTriangle8.style.fill = color_b[0];
+            oTriangle9.style.fill = color_b[1];
+            oDataLine.style.stroke = color_data;
+            oDataLine.style.fill = "none";
+            oReferenceLine.style.stroke = color_reference;
+            oReferenceLine.style.fill = "none";
+        });
+
+        oSvg.addEventListener("touchend", function() {
+            oTriangle0.style.fill = color_r[0];
+            oTriangle1.style.fill = color_r[1];
+            oTriangle2.style.fill = color_r[0];
+            oTriangle3.style.fill = color_r[1];
+            oTriangle4.style.fill = color_g[0];
+            oTriangle5.style.fill = color_g[1];
+            oTriangle6.style.fill = color_g[0];
+            oTriangle7.style.fill = color_b[1];
+            oTriangle8.style.fill = color_b[0];
+            oTriangle9.style.fill = color_b[1];
+            oDataLine.style.stroke = color_data;
+            oDataLine.style.fill = "none";
+            oReferenceLine.style.stroke = color_reference;
+            oReferenceLine.style.fill = "none";
+        });
+
+        oSvg.addEventListener("touchcancel", function() {
+            oTriangle0.style.fill = color_r[0];
+            oTriangle1.style.fill = color_r[1];
+            oTriangle2.style.fill = color_r[0];
+            oTriangle3.style.fill = color_r[1];
+            oTriangle4.style.fill = color_g[0];
+            oTriangle5.style.fill = color_g[1];
+            oTriangle6.style.fill = color_g[0];
+            oTriangle7.style.fill = color_b[1];
+            oTriangle8.style.fill = color_b[0];
+            oTriangle9.style.fill = color_b[1];
+            oDataLine.style.stroke = color_data;
+            oDataLine.style.fill = "none";
+            oReferenceLine.style.stroke = color_reference;
+            oReferenceLine.style.fill = "none";
+        });
+
+        // monitor clicks
+        oSvg.addEventListener("click", function(event) {
+            var rect = oSvg.getBoundingClientRect();
+            var x = event.clientX - rect.left;
+            var y = event.clientY - rect.top;
+
+            // in which triangle is point
+            var res = whichTriangleIsIn(x, y);
+            // trigger event
+            if (res == 0 || res == 1 || res == 2 || res == 3) {
+                window.location.href = "/section_1";
+            }
+            else if (res == 4 || res == 5 || res == 6) {
+                window.location.href = "/section_2";
+            }
+            else if (res == 7 || res == 8 || res == 9) {
+                window.location.href = "/section_3";
+            }
+        });
+
+        // calculate which triangle point is in 
+        function whichTriangleIsIn(x, y) {
+            for (let i = 0; i < numVertices; i++) {
+                if (isPointInTriangle(x, y, centerX, centerY, vertices[i].x, vertices[i].y, vertices[(i + 1) % numVertices].x, vertices[(i + 1) % numVertices].y)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        // judge if point is in triangle
+        function isPointInTriangle(px, py, x1, y1, x2, y2, x3, y3) {
+            var d1 = sign(px, py, x1, y1, x2, y2);
+            var d2 = sign(px, py, x2, y2, x3, y3);
+            var d3 = sign(px, py, x3, y3, x1, y1);
+            var hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+            var hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+            return !(hasNeg && hasPos);
+        }
+
+        // calculate sign in relation between point and line
+        function sign(px, py, x1, y1, x2, y2) {
+            return (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+        }
+    </script>
+</body>
+</html>
